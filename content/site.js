@@ -18,9 +18,9 @@ export const site = {
   /* Social links. Leave "" to hide. */
   links: {
     youtube: "https://www.youtube.com/channel/UCOVNgK2BI1106R6ffxQuN6Q",
-    facebook: "",
-    instagram: "",
-    tiktok: "",
+    facebook: "https://www.facebook.com/mbsworld.lk",
+    instagram: "https://www.instagram.com/mbsworldlk/",
+    tiktok: "https://www.tiktok.com/@mbsworldlk",
   },
 
   /* Contact. Phone numbers are from the channel's own YouTube video; please confirm. */
