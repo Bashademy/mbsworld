@@ -46,34 +46,38 @@
     if (fromHash) apply(fromHash.dataset.c);
   }
 
-  /* Hero collage: swap one tile at a time with a cross-fade */
-  const mo = $('.mosaic[data-pool]');
-  if (mo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const pool = JSON.parse(mo.dataset.pool || '[]');
-    const tiles = $$('span.m', mo);
-    let next = +mo.dataset.start || 0, last = null;
-    const swap = () => {
-      if (document.hidden || pool.length <= tiles.length) return;
-      const vis = tiles.filter(t => t.offsetParent && t !== last);
-      const tile = vis[Math.floor(Math.random() * vis.length)]; if (!tile) return;
-      const shown = new Set($$('img', mo).map(i => i.getAttribute('src')));
-      let src, guard = 0;
-      do { src = pool[next++ % pool.length]; } while (shown.has(src) && guard++ < pool.length);
-      const im = new Image(); im.alt = ''; im.className = 'in'; im.src = src;
-      im.onload = () => {
-        tile.appendChild(im);
-        requestAnimationFrame(() => requestAnimationFrame(() => im.classList.remove('in')));
-        setTimeout(() => { $$('img', tile).slice(0, -1).forEach(o => o.remove()); }, 1000);
-      };
-      last = tile;
+  /* Menu bar gets its frosted panel once the page is scrolled */
+  const top = $('.top');
+  const onScroll = () => top?.classList.toggle('stuck', scrollY > 24);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* Featured banners */
+  const hero = $('.hero2');
+  if (hero) {
+    const slides = $$('.hs', hero), dots = $$('.hd button', hero);
+    let i = 0, timer;
+    const show = n => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.toggleAttribute('inert', k !== i); });
+      dots.forEach((d, k) => d.setAttribute('aria-current', k === i));
     };
-    setInterval(swap, 1000);
+    const stop = () => clearInterval(timer);
+    const auto = () => { stop(); if (slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => show(i + 1), 8000); };
+    dots.forEach((d, k) => d.addEventListener('click', () => { show(k); auto(); }));
+    $('.ha.p', hero)?.addEventListener('click', () => { show(i - 1); auto(); });
+    $('.ha.n', hero)?.addEventListener('click', () => { show(i + 1); auto(); });
+    hero.addEventListener('mouseenter', stop); hero.addEventListener('mouseleave', auto);
+    hero.addEventListener('focusin', stop); hero.addEventListener('focusout', auto);
+    let x0 = null;
+    hero.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    hero.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) { show(i + (dx < 0 ? 1 : -1)); auto(); } }, { passive: true });
+    auto();
   }
 
   /* Sideways rails with arrow buttons */
   $$('.railwrap').forEach(w => {
     const rail = $('.rail', w);
-    const go = d => rail.scrollBy({ left: d * ((rail.firstElementChild?.offsetWidth || 240) + 16), behavior: 'smooth' });
+    const go = d => rail.scrollBy({ left: d * rail.clientWidth * .8, behavior: 'smooth' });
     $('.rbtn.p', w)?.addEventListener('click', () => go(-1));
     $('.rbtn.n', w)?.addEventListener('click', () => go(1));
     rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
