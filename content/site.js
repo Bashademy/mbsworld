@@ -94,11 +94,11 @@ export const videos = [
   {
     id: "zb6b0DdEuIo",
     slug: "mbs-world-feature",
-    title: "MBS World Sri Lanka feature",      // TODO: replace with the real title
-    category: "Edutainment",                  // TODO: check the topic
+    title: "Learn Advanced Level Sinhala Perfectly | Manjula Lanka",   // from the thumbnail; please check
+    category: "Informal learning",
     show: "",
     date: "",                                 // TODO: add upload date
-    description: "A programme from MBS World Sri Lanka.",   // TODO: describe it
+    description: "An Advanced Level Sinhala lesson with Manjula Lanka, on MBS World Sri Lanka.",
   },
 ];
 
@@ -160,3 +160,87 @@ export const schedule = {
    Paste full TikTok video links. The Shorts page appears once you add some.
    e.g. { url: "https://www.tiktok.com/@mbsworld/video/7312345678901234567", title: "..." } */
 export const shorts = [];
+
+/* ==========================================================
+   HOME PAGE: BANNERS & ROWS OF CARDS
+   Picture for a banner or card (use one):
+     youtube: a video id. The thumbnail is shown as it is, because
+              your thumbnails already have the title designed in.
+     image:   your own artwork, e.g. "/assets/art/my-show.jpg"
+              (16:9, 1280 x 720; also shown as it is on cards)
+     photo:   an Unsplash photo id (free licence). The title is
+              added on top, in the lettering chosen with "look".
+   look:   bold | tech | kids | classic | hand | poster
+   tag:    small white label, e.g. "NEW SERIES"
+   sample: true = placeholder, not clickable, labelled "Sample"
+   ========================================================== */
+
+/* Big rotating banners. The first one shows first. */
+export const banners = [
+  {
+    title: "Global Business Route", look: "bold",
+    meta: "Series · Entrepreneurship",
+    blurb: "Meet the Sri Lankan makers and founders behind the brands, and hear how they built their businesses.",
+    youtube: "EU9E7JFZOnU", hideTitle: true,   // hides the title printed at the top of the thumbnail
+    cta: "Watch now", href: "/videos/chamini-fashion-creating-marvels-with-crafts/",
+    more: "Episodes", moreHref: "/shows/global-business-route/",
+  },
+  {
+    title: "Little Scientists", look: "kids",
+    meta: "Series · STEAM education",
+    blurb: "Fun, safe science experiments that children can follow step by step.",
+    photo: "1633828763399-e29f1cd3f4c1", sample: true,
+  },
+  {
+    title: "Innovation Expo", look: "tech",
+    meta: "Special · Events and exhibitions",
+    blurb: "Student inventions, robotics and start-ups, straight from the exhibition floor.",
+    photo: "1775314054195-85f31de0c944", sample: true,
+  },
+  {
+    title: "Your business, on screen", look: "bold",
+    meta: "For entrepreneurs",
+    blurb: "Share your product, your service and the story of how you built it with viewers across Sri Lanka.",
+    photo: "1721508490084-1b1de5b230d4",
+    cta: "Feature my business", href: "/entrepreneurs/",
+  },
+];
+
+/* Rows of cards. tall: true makes a row of large upright posters. */
+export const cardRows = [
+  {
+    title: "STEAM education", tall: true,
+    items: [
+      { title: "Little Scientists", look: "kids", tag: "NEW SERIES", photo: "1633828763399-e29f1cd3f4c1", sample: true },
+      { title: "Robo Lanka", look: "tech", photo: "1737228813532-9cd720824ba7", sample: true },
+      { title: "Code Kids", look: "poster", photo: "1597933471507-1ca5765185d8", sample: true },
+      { title: "Lab Talk", look: "classic", photo: "1518152006812-edab29b069ac", sample: true },
+      { title: "Science at Home", look: "hand", photo: "1613271752699-ede48a285196", sample: true },
+      { title: "Young Inventors", look: "bold", tag: "COMING SOON", photo: "1585980243496-fe29a36bd382", sample: true },
+    ],
+  },
+  {
+    title: "Entrepreneurship", more: "/videos/#entrepreneurship",
+    items: [
+      { title: "Creating Marvels with Crafts: Chamini Fashion", youtube: "EU9E7JFZOnU", href: "/videos/chamini-fashion-creating-marvels-with-crafts/" },
+      { title: "Grow your business with MBS World", youtube: "UD5JI05UNtM", href: "/videos/grow-your-business-with-mbs-world/" },
+      { title: "Village to Global", look: "classic", photo: "1534953342533-7711c98712be", sample: true },
+      { title: "Startup Lanka", look: "poster", photo: "1622675363311-3e1904dc1885", sample: true },
+      { title: "Made by Hand", look: "hand", photo: "1721508490084-1b1de5b230d4", sample: true },
+      { title: "Tea Stories", look: "classic", photo: "1723142856505-5fe883fa11fe", sample: true },
+      { title: "Market Day", look: "bold", photo: "1789016861973-5c94abe92917", sample: true },
+    ],
+  },
+  {
+    title: "Events and exhibitions",
+    items: [
+      { title: "Maxibot STEAM Fair at Samudradewi Vidyalaya", youtube: "yCEgtFz9J8c", href: "/videos/maxibot-steam-fair-samudradewi-vidyalaya/" },
+      { title: "English Camp 2023 at Dharmapala Vidyalaya", youtube: "8gcqHjaYL4I", href: "/videos/english-camp-2023-dharmapala-vidyalaya/" },
+      { title: "Innovation Expo", look: "tech", tag: "COMING SOON", photo: "1775314054195-85f31de0c944", sample: true },
+      { title: "Expo Watch", look: "poster", photo: "1761195696518-6384573549ea", sample: true },
+      { title: "Robotics Showcase", look: "tech", photo: "1742767069929-0c663150b164", sample: true },
+      { title: "Craft and Trade Fair", look: "hand", photo: "1778402566957-c21d77a67d0d", sample: true },
+      { title: "MBS Stage Nights", look: "bold", photo: "1681149341674-45fd772fd463", sample: true },
+    ],
+  },
+];

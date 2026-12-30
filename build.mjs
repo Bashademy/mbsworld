@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import * as C from './content/site.js';
 const { site, categories, videos, shows, schedule, shorts } = C;
 const heroPhotos = C.heroPhotos || [];
+const banners = C.banners || [], cardRows = C.cardRows || [];
 
 const OUT = 'dist';
 const today = new Date().toISOString().slice(0, 10);
@@ -38,8 +39,8 @@ const nice = k => k[0].toUpperCase() + k.slice(1).replace('youtube', 'YouTube').
 const social = () => ['youtube', 'facebook', 'instagram', 'tiktok'].filter(k => site.links[k])
   .map(k => `<a href="${esc(site.links[k])}" target="_blank" rel="noopener" aria-label="${site.name} on ${nice(k)}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg></a>`).join('');
 const tel = p => p.replace(/\s/g, '').replace(/^0/, '+94');
-const more = (href, label) => `<a class="more" href="${href}">${label} <i aria-hidden="true">→</i></a>`;
-const rail = (items, cls = '') => `<div class="railwrap"><button class="rbtn p" aria-label="Scroll back">←</button><div class="rail ${cls}" tabindex="0">${items}</div><button class="rbtn n" aria-label="Scroll forward">→</button></div>`;
+const more = (href, label) => `<a class="more" href="${href}">${label} <i aria-hidden="true">›</i></a>`;
+const rail = (items, cls = '') => `<div class="railwrap"><button class="rbtn p" aria-label="Scroll back">‹</button><div class="rail ${cls}" tabindex="0">${items}</div><button class="rbtn n" aria-label="Scroll forward">›</button></div>`;
 
 const org = {
   '@type': 'Organization', '@id': abs('/#org'), name: site.name, alternateName: site.shortName, url: site.url + '/',
@@ -50,9 +51,9 @@ const org = {
   ...(site.email && { email: site.email }),
 };
 
-function layout({ path, title, desc, body, schema = [], image = abs('/assets/og-image.jpg'), type = 'website', crumbs }) {
+function layout({ path, title, desc, body, schema = [], image = abs('/assets/og-image.jpg'), type = 'website', crumbs, bodyClass = 'dk', extraHead = '', noindex = false }) {
   const fullTitle = path === '/' ? `${site.name} | ${site.tagline.replace(/\.$/, '')}` : `${title} | ${site.name}`;
-  pages.push({ path, lastmod: schema.find(s => s['@type'] === 'VideoObject')?.uploadDate || today, priority: path === '/' ? '1.0' : path.split('/').length > 3 ? '0.7' : '0.8' });
+  if (!noindex) pages.push({ path, lastmod: schema.find(s => s['@type'] === 'VideoObject')?.uploadDate || today, priority: path === '/' ? '1.0' : path.split('/').length > 3 ? '0.7' : '0.8' });
   const graph = [org, ...schema];
   if (crumbs) graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([p, n], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: abs(p) })) });
   const navHtml = nav.map(([p, n]) => `<a href="${p}"${path.startsWith(p) ? ' aria-current="page"' : ''}>${p === '/live/' ? '<span class="livedot" aria-hidden="true"></span>' : ''}${n}</a>`).join('');
@@ -64,7 +65,7 @@ function layout({ path, title, desc, body, schema = [], image = abs('/assets/og-
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${abs(path)}">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(path === '/' ? site.name : title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -81,17 +82,18 @@ function layout({ path, title, desc, body, schema = [], image = abs('/assets/og-
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,800..900&family=Noto+Sans+Sinhala:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,800..900&family=Baloo+2:wght@800&family=Caveat+Brush&family=Noto+Sans+Sinhala:wght@400;600&family=Orbitron:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/dark.css">${extraHead}
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>
 </head>
-<body>
+<body${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="/" aria-label="${esc(site.name)} home"><img src="/assets/logo.jpg" alt="" width="42" height="42"><b>MBS<span>WORLD</span></b></a>
     <button class="menu" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
     <nav class="links" id="nav" aria-label="Main">${navHtml}</nav>
+    ${site.links.youtube ? `<a class="join" href="${esc(site.links.youtube)}?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>` : ''}
   </div>
 </header>
 <main id="main">
@@ -111,7 +113,7 @@ ${body}
       ${site.whatsapp ? `<li><a href="https://wa.me/${esc(site.whatsapp)}" target="_blank" rel="noopener">WhatsApp us</a></li>` : ''}
       <li>${esc(site.address)}</li></ul></div>
     <div><h2>Explore</h2><ul class="flist">${nav.map(([p, n]) => `<li><a href="${p}">${n}</a></li>`).join('')}</ul></div>
-    <p class="legal">${path === '/' && heroPhotos.length ? 'Collage photos include free-licence images from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>. ' : ''}© ${new Date().getFullYear()} ${esc(site.company)}, a member of the ${esc(site.group)}. All rights reserved.</p>
+    <p class="legal">${path === '/' && banners.length ? 'Photos on this page include free-licence images from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>. ' : ''}© ${new Date().getFullYear()} ${esc(site.company)}, a member of the ${esc(site.group)}. All rights reserved.</p>
   </div></div>
 </footer>
 <script src="/assets/site.js" defer></script>
@@ -136,7 +138,7 @@ const rcard = v => `<a class="rcard" href="/videos/${v.slug}/"><span class="th">
 const ytPlayer = (v, tag) => `<div class="player">${tag ? `<span class="tag or">${esc(tag)}</span>` : ''}<button class="vid" data-src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" aria-label="Play video: ${esc(v.title)}"><img src="${thumb(v.id)}" alt="${esc(v.title)}" width="480" height="360" fetchpriority="high"><i class="play"></i></button></div>`;
 
 const liveSrc = () => site.liveSource === 'owncast' || !site.youtubeChannelId ? site.liveEmbed : `https://www.youtube.com/embed/live_stream?channel=${site.youtubeChannelId}&rel=0`;
-const livePlayer = () => `<div class="player"><span class="tag">● LIVE</span><div class="vid" style="cursor:default"><iframe src="${esc(liveSrc())}" title="${esc(site.name)} live stream" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div>`;
+const livePlayer = () => `<div class="player"><span class="tag">Live TV</span><div class="vid" style="cursor:default"><iframe src="${esc(liveSrc())}" title="${esc(site.name)} live stream" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div>`;
 
 const schedList = () => `<ol class="sched" aria-label="Today's schedule, Sri Lanka time">${schedule.items.map(s => `<li data-t="${esc(s.time)}"><time>${esc(s.time)}</time><i class="dot" aria-hidden="true"></i><div><strong>${esc(s.title)}</strong><small>${esc(s.category)}</small></div></li>`).join('')}</ol>
 <p class="sample-note">Sri Lanka time.${schedule.sample ? ' Sample schedule, to be updated with real programme times.' : ' Schedule may change without notice.'}</p>`;
@@ -157,91 +159,6 @@ const videoSchema = v => v.date ? {
 /* ---------- pages ---------- */
 const out = {};
 const featured = videos.find(v => v.id === site.featured) || videos[0];
-
-/* Home */
-{
-  // mosaic: a vivid collage of photos + your video thumbnails that changes tile by tile
-  const img = p => p.src.includes('images.unsplash.com') ? `${p.src}?w=520&h=330&fit=crop&q=72&auto=format` : p.src;
-  const pool = [];
-  const ph = heroPhotos.map(p => ({ src: img(p), alt: p.alt }));
-  const vt = videos.map(v => ({ src: thumb(v.id), alt: v.title }));
-  for (let i = 0; i < Math.max(ph.length, vt.length); i++) { if (ph[i]) pool.push(ph[i]); if (i % 3 === 0 && vt[i / 3]) pool.push(vt[i / 3]); }
-  vt.forEach(v => { if (!pool.includes(v)) pool.push(v); });
-  const pat = ['w', '', 't', '', '', '', 'h', '', 'w', '', 'h', '', '', 'w', 'h', '', '', '', '', ''];
-  let k = 0;
-  const tiles = pat.map(p => p.startsWith('c') ? `<span class="${p}" aria-hidden="true"></span>`
-    : `<span class="${p} m"><img src="${esc(pool[k % pool.length].src)}" alt="" width="520" height="330"${k++ > 8 ? ' loading="lazy"' : ''}></span>`).join('');
-  const poolJson = esc(JSON.stringify(pool.map(p => p.src)));
-  const rest = videos.filter(v => v !== featured).slice(0, 4);
-  const counts = categories.map(c => [c, videos.filter(v => v.category === c).length]);
-  const ent = videos.filter(v => v.category === 'Entrepreneurship');
-  const anywhere = [
-    ['youtube', 'YouTube', 'Full episodes and live'], ['facebook', 'Facebook', 'Clips and updates'],
-    ['instagram', 'Instagram', 'Reels and stories'], ['tiktok', 'TikTok', 'Learn in 60 seconds'],
-  ].filter(([k]) => site.links[k]);
-
-  out['/'] = layout({
-    path: '/', title: site.name, desc: site.description,
-    schema: [{ '@type': 'WebSite', '@id': abs('/#site'), name: site.name, url: site.url + '/', inLanguage: ['en', 'si'], publisher: { '@id': abs('/#org') } }, ...(videoSchema(featured) ? [videoSchema(featured)] : [])],
-    body: `<section class="mosaic" aria-labelledby="hero-title" data-pool="${poolJson}" data-start="${k}">${tiles}
-  <div class="over"><h1 class="word" id="hero-title">MBS<small>WORLD</small></h1><p>${esc(site.name)}: educational TV for curious minds</p></div>
-</section>
-<div class="strip">${esc(site.tagline)}<span lang="si">${esc(site.taglineSi)}</span></div>
-
-<section class="band promos"><div class="wrap" style="display:grid;gap:16px">
-  <a class="promo" href="/entrepreneurs/"><span class="art"><i></i><i></i><i></i><b>Your business, on screen</b></span><div><h3>Feature your business on MBS World</h3><p>Entrepreneurs: share your product, service and story on TV, YouTube and social media.</p></div><span class="go">Apply now →</span></a>
-  ${shows[0] ? `<a class="promo" href="/shows/${shows[0].slug}/"><span class="art dark"><i></i><i></i><i></i><b>${esc(shows[0].title)}</b></span><div><h3>${esc(shows[0].title)}</h3><p>${esc(shows[0].description.split('. ')[0])}.</p></div><span class="go">Watch episodes →</span></a>` : ''}
-</div></section>
-
-<section class="band"><div class="wrap">
-  <div class="sh"><h2>Latest</h2>${more('/videos/', 'All videos')}</div>
-  <div class="lead">
-    <article class="main">${ytPlayer(featured, featured.show || featured.category)}
-      <h3><a href="/videos/${featured.slug}/">${T(featured)}</a></h3>
-      <p>${esc(featured.description)}</p>
-      <div class="meta"><b>${esc(featured.category)}</b>${featured.date ? `<time datetime="${featured.date}">${fmtDate(featured.date)}</time>` : ''}</div>
-    </article>
-    <div>
-      <ul class="list">${rest.map(v => `<li><span class="th"><img src="${thumb(v.id, 'mqdefault')}" alt="" loading="lazy" width="320" height="180"></span><div><h3><a href="/videos/${v.slug}/">${T(v)}</a></h3><div class="meta"><b>${esc(v.category)}</b>${v.date ? `<time datetime="${v.date}">${fmtDate(v.date)}</time>` : ''}</div></div></li>`).join('')}</ul>
-      <h2 style="font-size:22px;margin:40px 0 12px">Browse by topic</h2>
-      <ol class="topics">${counts.map(([c, n]) => `<li><a href="/videos/#${slugify(c)}">${esc(c)}<span>${n} video${n === 1 ? '' : 's'}</span></a></li>`).join('')}</ol>
-    </div>
-  </div>
-</div></section>
-
-<section class="band live" aria-labelledby="live-h"><div class="wrap grid">
-  <div><div class="sh"><h2 id="live-h">Live & Catch Up</h2><a class="more" href="/live/" style="color:#fff">Watch now <i aria-hidden="true">→</i></a></div>${livePlayer()}</div>
-  <div class="side"><div class="sh"><h2 style="font-size:22px">Today on MBS World</h2>${more('/live/', 'Schedule')}</div>${schedList()}</div>
-</div></section>
-
-<section class="band dark" aria-labelledby="shows-h"><div class="wrap">
-  <div class="sh"><h2 id="shows-h">Shows</h2><a class="more" href="/shows/" style="color:#fff">More shows <i aria-hidden="true">→</i></a></div>
-  <h3 class="sub-h">Editor's picks</h3>
-  ${rail(videos.map(rcard).join(''))}
-  <h3 class="sub-h">Programmes and collections</h3>
-  ${rail([...shows.map(showPoster), ...categories.map(topicPoster)].join(''), 'posters')}
-  ${liveShorts.length ? `<h3 class="sub-h">Shorts</h3>${rail(liveShorts.map(shortTile).join(''), 'posters')}` : ''}
-</div></section>
-
-<section class="band feat" aria-labelledby="feat-h"><div class="wrap">
-  <h2 id="feat-h">Featured</h2>
-  ${rail(`
-    <a class="fcard" href="/entrepreneurs/"><span class="fa" style="background:var(--or)">Feature your business</span><p>Sri Lankan entrepreneurs: tell your story on MBS World.</p></a>
-    <a class="fcard" href="/live/"><span class="fa" style="background:var(--black)">● Watch live</span><p>Stream MBS World free, with today's schedule.</p></a>
-    ${shows[0] ? `<a class="fcard" href="/shows/${shows[0].slug}/"><span class="fa" style="background:var(--char)">${esc(shows[0].title)}</span><p>Founders, crafts and the stories behind Sri Lankan businesses.</p></a>` : ''}
-    ${ent[0] ? `<a class="fcard" href="/videos/#entrepreneurship"><span class="fa" style="background:#2b2727">Founder stories</span><p>How Sri Lankan entrepreneurs built their businesses.</p></a>` : ''}
-    ${site.links.youtube ? `<a class="fcard" href="${esc(site.links.youtube)}?sub_confirmation=1" target="_blank" rel="noopener"><span class="fa" style="background:var(--g2)">Subscribe on YouTube</span><p>Never miss a new programme.</p></a>` : ''}`, 'posters')}
-</div></section>
-
-<section class="band" style="background:var(--soft)" aria-labelledby="any-h"><div class="wrap">
-  <div class="sh"><h2 id="any-h">Watch anywhere</h2></div>
-  <div class="anywhere">
-    <a class="plat" href="/live/"><svg viewBox="0 0 24 24" aria-hidden="true">${icons.web}</svg><span>mbsworld.lk<small>Live TV and every programme</small></span></a>
-    ${anywhere.map(([k, n, d]) => `<a class="plat" href="${esc(site.links[k])}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg><span>${n}<small>${d}</small></span></a>`).join('')}
-  </div>
-</div></section>`,
-  });
-}
 
 /* Videos list */
 const vCrumbs = [['/', 'Home'], ['/videos/', 'Videos']];
@@ -400,13 +317,58 @@ ${ent.length ? `<section class="band" style="background:var(--soft)"><div class=
   });
 }
 
+/* Home: full-width banners, then rows of wide cards */
+{
+  const uns = (id, w, h) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&q=75&auto=format&fit=crop&crop=faces,entropy`;
+  const look = it => `lk-${it.look || 'bold'}`;
+  const tile = (it, tall) => {
+    const art = it.youtube || it.image;
+    const src = it.youtube ? thumb(it.youtube) : it.image || (tall ? uns(it.photo, 480, 720) : uns(it.photo, 640, 360));
+    const inner = `<span class="ct-i"><img src="${esc(src)}" alt="${art ? esc(it.title) : ''}" loading="lazy" width="${tall ? 480 : 640}" height="${tall ? 720 : 360}">${art ? '' : `<span class="ct-t ${look(it)}">${esc(it.title)}</span>`}${it.tag ? `<span class="ct-tag">${esc(it.tag)}</span>` : ''}${it.sample ? '<span class="ct-s">Sample</span>' : ''}</span>`;
+    return it.href && !it.sample ? `<a class="ct" href="${esc(it.href)}">${inner}</a>` : `<div class="ct">${inner}</div>`;
+  };
+  const row = (title, items, { tall, href } = {}) => `<section class="crow${tall ? ' tall' : ''}" id="${slugify(title)}"><h2>${esc(title)}${href ? ` <a href="${esc(href)}">See more <i aria-hidden="true">›</i></a>` : ''}</h2>${rail(items.map(it => tile(it, tall)).join(''))}</section>`;
+  const channel = videos.map(v => ({ title: v.title, youtube: v.id, href: `/videos/${v.slug}/` }));
+  const slide = (b, i) => {
+    const src = b.youtube ? thumb(b.youtube, 'maxresdefault') : b.image || uns(b.photo, 1600, 900);
+    return `<article class="hs${i ? '' : ' on'}${b.youtube ? ' hs-yt' : ''}${b.hideTitle ? ' hs-ht' : ''}"${i ? ' inert' : ''}>
+    <div class="hs-p"><img src="${esc(src)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} width="1600" height="900"></div>
+    <div class="hs-c"><h2 class="${look(b)}">${esc(b.title)}</h2>
+      <p class="hs-m">${esc(b.meta || '')}${b.sample ? '<span>Sample</span>' : ''}</p>
+      <p class="hs-b">${esc(b.blurb)}</p>
+      ${b.href && !b.sample ? `<div class="cta"><a class="hbtn pri" href="${esc(b.href)}">${b.youtube ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>' : ''}${esc(b.cta || 'Watch now')}</a>${b.moreHref ? `<a class="hbtn" href="${esc(b.moreHref)}">${esc(b.more || 'More')}</a>` : ''}</div>` : ''}
+    </div>
+  </article>`;
+  };
+  const [first, ...others] = cardRows;
+  const rowOf = r => row(r.title, r.items, { tall: r.tall, href: r.more });
+  out['/'] = layout({
+    path: '/', title: site.name, desc: site.description, bodyClass: 'dk home',
+    schema: [{ '@type': 'WebSite', '@id': abs('/#site'), name: site.name, url: site.url + '/', inLanguage: ['en', 'si'], publisher: { '@id': abs('/#org') } }, ...(videoSchema(featured) ? [videoSchema(featured)] : [])],
+    body: `<h1 class="vh">${esc(site.name)}: ${esc(site.tagline)}</h1>
+<section class="hero2" aria-roledescription="carousel" aria-label="Featured">
+  ${banners.map(slide).join('')}
+  ${banners.length > 1 ? `<button class="ha p" aria-label="Previous banner">‹</button><button class="ha n" aria-label="Next banner">›</button>
+  <div class="hd">${banners.map((b, i) => `<button aria-label="Show ${esc(b.title)}" aria-current="${i === 0}"></button>`).join('')}</div>` : ''}
+</section>
+<div class="rows">
+${row('Watch on MBS World', channel, { href: '/videos/' })}
+${first ? rowOf(first) : ''}
+<section class="onair" aria-labelledby="oa-h"><div><h2 id="oa-h">Live TV <a href="/live/">See more <i aria-hidden="true">›</i></a></h2>${livePlayer()}</div>
+  <div><h2>Today</h2>${schedList()}</div></section>
+${others.map(rowOf).join('\n')}
+<section class="biz"><div><h2>Your business, on screen</h2><p>Sri Lankan entrepreneurs: tell us what you make and how you built it. We plan the story, film it and publish it.</p></div><a class="hbtn pri" href="/entrepreneurs/">Feature my business</a></section>
+</div>`,
+  });
+}
+
 /* 404 */
 const notFound = layout({
   path: '/404.html', title: 'Page not found', desc: 'This page could not be found.',
   body: `${pageHead('Page not found', 'The page you are looking for has moved or does not exist.', [['/', 'Home'], ['/404.html', 'Not found']])}
 <section class="band"><div class="wrap cta"><a class="btn pri" href="/">Go to the home page</a><a class="btn" href="/videos/">Browse videos</a></div></section>`,
-}).replace('<meta name="robots" content="index, follow, max-image-preview:large">', '<meta name="robots" content="noindex">');
-pages.pop();
+  noindex: true,
+});
 
 /* ---------- write ---------- */
 await rm(OUT, { recursive: true, force: true });
